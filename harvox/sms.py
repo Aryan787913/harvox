@@ -10,7 +10,7 @@ def build_sms_card(crop: str, options: list[MarketOption], advice: Advice,
     crop_en = CROPS[crop]["en"]
     crop_hi = CROPS[crop]["hi"]
     best = advice.best
-    lines = [f"KisanVaani: {crop_en} ({crop_hi}) bhav"]
+    lines = [f"Harvox: {crop_en} ({crop_hi}) bhav"]
     for o in options[:4]:
         star = " *" if o.market == best.market else ""
         lines.append(f"{o.market_en}: Rs{o.modal_price}/q, bhada Rs{o.transport_rs}, "

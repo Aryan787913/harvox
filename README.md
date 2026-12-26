@@ -1,4 +1,4 @@
-# 🌾 KisanVaani — किसानवाणी
+# 🌾 Harvox — किसानवाणी
 
 **One phone call tells a farmer which mandi pays the most for their crop — after transport cost — in Hindi, Hinglish or English. Then an SMS price card proves it.**
 
@@ -15,7 +15,7 @@ call in their own language does.
 
 ## What it does
 
-1. Farmer calls the KisanVaani number and speaks naturally:
+1. Farmer calls the Harvox number and speaks naturally:
    *"मुझे प्याज़ बेचना है"* ("I want to sell onions").
 2. The agent confirms the crop and the farmer's district (confirm-back on
    every answer — phone audio is noisy), with fuzzy matching across Hindi,
@@ -35,7 +35,7 @@ transport you earn ₹1,958/q — ₹208/q more than your home mandi Nashik."*
 
 - **Prices are never invented.** Every number spoken comes from a fetched
   record or the bundled sample set. The optional LLM layer only rephrases,
-  and a numeric guard in code (`kisanvaani/llm.py`) rejects any rephrasing
+  and a numeric guard in code (`harvox/llm.py`) rejects any rephrasing
   that introduces a number not present in tool output.
 - **Sample data is labelled** in speech, SMS and UI. Without a
   `DATA_GOV_API_KEY`, the agent uses bundled illustrative prices in realistic

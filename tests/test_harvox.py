@@ -1,17 +1,17 @@
-"""KisanVaani test suite: matching, pricing, advice, conversation, guard."""
+"""Harvox test suite: matching, pricing, advice, conversation, guard."""
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from kisanvaani.agent import KisanVaaniAgent
-from kisanvaani.advice import advise, haversine_km, rank_markets, transport_cost_rs
-from kisanvaani.data import CROPS
-from kisanvaani.llm import numbers_are_grounded, polish
-from kisanvaani.matching import detect_language, match_crop, match_district, match_yes_no
-from kisanvaani.prices import get_prices, price_trend
-from kisanvaani.sms import build_sms_card
-from kisanvaani.weather import Weather
+from harvox.agent import HarvoxAgent
+from harvox.advice import advise, haversine_km, rank_markets, transport_cost_rs
+from harvox.data import CROPS
+from harvox.llm import numbers_are_grounded, polish
+from harvox.matching import detect_language, match_crop, match_district, match_yes_no
+from harvox.prices import get_prices, price_trend
+from harvox.sms import build_sms_card
+from harvox.weather import Weather
 
 DRY = Weather(max_temp_c=30, rain_mm=0, rain_chance_pct=0)
 
@@ -93,7 +93,7 @@ def test_rain_perishable_sell_soon():
 def test_sms_card_honest_labelling():
     options = rank_markets("onion", "nashik", get_prices("onion", "Onion"))
     card = build_sms_card("onion", options, advise("onion", options, DRY))
-    assert "KisanVaani" in card and "Sample" in card
+    assert "Harvox" in card and "Sample" in card
     assert str(options[0].net_rs) in card
 
 
@@ -112,7 +112,7 @@ def test_polish_without_key_is_identity(monkeypatch):
 
 # ---- conversation end-to-end ---------------------------------------------
 def _run(lines):
-    agent = KisanVaaniAgent()
+    agent = HarvoxAgent()
     turn = agent.start()
     replies = [turn.reply]
     for line in lines:
@@ -131,13 +131,13 @@ def test_conversation_hindi():
 
 
 def test_conversation_english_with_sms():
-    agent = KisanVaaniAgent()
+    agent = HarvoxAgent()
     agent.start()
     agent.handle("I want to sell onion")
     agent.handle("yes")
     agent.handle("I am from Nashik")
     turn = agent.handle("yes")
-    assert turn.sms_card and "KisanVaani" in turn.sms_card
+    assert turn.sms_card and "Harvox" in turn.sms_card
     assert turn.options and turn.advice
     assert "sample" in turn.reply.lower()
     # every number spoken must exist in tool output
@@ -154,7 +154,7 @@ def test_conversation_english_with_sms():
 
 
 def test_confirm_back_correction():
-    agent = KisanVaaniAgent()
+    agent = HarvoxAgent()
     agent.start()
     agent.handle("tamatar bechna hai")
     turn = agent.handle("nahi")          # wrong crop, correct it
@@ -165,7 +165,7 @@ def test_confirm_back_correction():
 
 
 def test_dtmf_fallback_after_failures():
-    agent = KisanVaaniAgent()
+    agent = HarvoxAgent()
     agent.start()
     agent.handle("blah blah")
     turn = agent.handle("more blah")

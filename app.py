@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KisanVaani dashboard + simulated-call web harness.
+"""Harvox dashboard + simulated-call web harness.
 
 Judges can test the full conversation in the browser (no telephony needed):
 live price table, market comparison chart, call transcript, SMS preview.
@@ -10,19 +10,19 @@ import uuid
 
 from flask import Flask, jsonify, request
 
-from kisanvaani.agent import KisanVaaniAgent
-from kisanvaani.advice import advise, rank_markets
-from kisanvaani.data import CROPS, DISTRICTS
-from kisanvaani.prices import get_prices
-from kisanvaani.sms import build_sms_card
-from kisanvaani.weather import get_weather
+from harvox.agent import HarvoxAgent
+from harvox.advice import advise, rank_markets
+from harvox.data import CROPS, DISTRICTS
+from harvox.prices import get_prices
+from harvox.sms import build_sms_card
+from harvox.weather import get_weather
 
 app = Flask(__name__)
-CALLS: dict[str, KisanVaaniAgent] = {}
+CALLS: dict[str, HarvoxAgent] = {}
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KisanVaani — Mandi Price Voice Agent</title>
+<title>Harvox — Mandi Price Voice Agent</title>
 <style>
 :root{--bg:#0d1512;--card:#152019;--line:#24402f;--txt:#e8f2e9;--mut:#9db8a4;--acc:#4ade80;--gold:#fbbf24}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
@@ -119,7 +119,7 @@ def index():
 
 @app.get("/api/health")
 def health():
-    return jsonify(ok=True, service="kisanvaani")
+    return jsonify(ok=True, service="harvox")
 
 
 @app.get("/api/meta")
@@ -151,7 +151,7 @@ def prices():
 
 @app.post("/api/call/start")
 def call_start():
-    agent = KisanVaaniAgent()
+    agent = HarvoxAgent()
     call_id = uuid.uuid4().hex
     CALLS[call_id] = agent
     turn = agent.start()

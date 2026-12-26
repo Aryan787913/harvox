@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simulated-call harness: run a full KisanVaani conversation in text.
+"""Simulated-call harness: run a full Harvox conversation in text.
 
 Usage:
   python cli.py            # interactive simulated call
@@ -8,20 +8,20 @@ Usage:
 """
 import sys
 
-from kisanvaani.agent import KisanVaaniAgent
+from harvox.agent import HarvoxAgent
 
 DEMO_HI = ["मुझे प्याज़ बेचना है", "हां", "मैं नाशिक से हूँ", "हां", "नहीं"]
 DEMO_EN = ["I want to sell onion", "yes", "I am from Nashik", "yes", "no"]
 
 
 def run_script(lines: list[str]) -> None:
-    agent = KisanVaaniAgent()
+    agent = HarvoxAgent()
     turn = agent.start()
-    print(f"🤖 KisanVaani: {turn.reply}")
+    print(f"🤖 Harvox: {turn.reply}")
     for line in lines:
         print(f"📞 Caller: {line}")
         turn = agent.handle(line)
-        print(f"🤖 KisanVaani: {turn.reply}")
+        print(f"🤖 Harvox: {turn.reply}")
         if turn.sms_card:
             print("\n📩 SMS card sent to caller's phone:")
             print("-" * 44)
@@ -32,9 +32,9 @@ def run_script(lines: list[str]) -> None:
 
 
 def run_interactive() -> None:
-    agent = KisanVaaniAgent()
+    agent = HarvoxAgent()
     turn = agent.start()
-    print(f"🤖 KisanVaani: {turn.reply}")
+    print(f"🤖 Harvox: {turn.reply}")
     while not turn.done:
         try:
             line = input("📞 You: ").strip()
@@ -44,7 +44,7 @@ def run_interactive() -> None:
         if not line:
             continue
         turn = agent.handle(line)
-        print(f"🤖 KisanVaani: {turn.reply}")
+        print(f"🤖 Harvox: {turn.reply}")
         if turn.sms_card:
             print("\n📩 SMS card:\n" + "-" * 44 + f"\n{turn.sms_card}\n" + "-" * 44)
 

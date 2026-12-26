@@ -1,4 +1,4 @@
-"""KisanVaani agent core: transport-agnostic conversation state machine.
+"""Harvox agent core: transport-agnostic conversation state machine.
 
 Text in -> text out. The same brain will sit behind Twilio Conversation Relay
 (primary), Media Streams (fallback), the CLI simulator and the web dashboard.
@@ -30,7 +30,7 @@ class Turn:
     weather: Weather | None = None
 
 
-class KisanVaaniAgent:
+class HarvoxAgent:
     def __init__(self, lang: str = "hinglish"):
         self.lang = lang
         self.state = "greet"

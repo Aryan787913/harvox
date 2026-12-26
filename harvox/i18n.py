@@ -9,8 +9,8 @@ from __future__ import annotations
 T: dict[str, dict[str, str]] = {
     "greeting": {
         "hi": "नमस्ते! मैं किसानवाणी हूँ। मैं आपको बताऊंगी कि आपकी फसल किस मंडी में बेचने पर सबसे ज़्यादा पैसा मिलेगा। आप कौन सी फसल बेचना चाहते हैं?",
-        "hinglish": "Namaste! Main KisanVaani hoon. Main aapko bataungi ki aapki fasal kis mandi mein bechne par sabse zyada paisa milega. Aap kaun si fasal bechna chahte hain?",
-        "en": "Namaste! I am KisanVaani. I will tell you which market pays you the most for your crop, after transport cost. Which crop do you want to sell?",
+        "hinglish": "Namaste! Main Harvox hoon. Main aapko bataungi ki aapki fasal kis mandi mein bechne par sabse zyada paisa milega. Aap kaun si fasal bechna chahte hain?",
+        "en": "Namaste! I am Harvox. I will tell you which market pays you the most for your crop, after transport cost. Which crop do you want to sell?",
     },
     "ask_crop_again": {
         "hi": "माफ़ कीजिए, फसल का नाम समझ नहीं आया। कृपया फिर से बोलिए — जैसे प्याज़, टमाटर, गेहूं या सोयाबीन।",
@@ -99,8 +99,8 @@ T: dict[str, dict[str, str]] = {
     },
     "goodbye": {
         "hi": "धन्यवाद! किसानवाणी को कॉल करने के लिए शुक्रिया। आपकी फसल का अच्छा दाम मिले, यही शुभकामना है।",
-        "hinglish": "Dhanyavaad! KisanVaani ko call karne ke liye shukriya. Aapki fasal ka achha daam mile, yahi shubhkamna hai.",
-        "en": "Thank you for calling KisanVaani. Wishing you a great price for your harvest!",
+        "hinglish": "Dhanyavaad! Harvox ko call karne ke liye shukriya. Aapki fasal ka achha daam mile, yahi shubhkamna hai.",
+        "en": "Thank you for calling Harvox. Wishing you a great price for your harvest!",
     },
     "dtmf_hint": {
         "hi": "आप कीपैड से भी चुन सकते हैं: प्याज़ के लिए 1, टमाटर के लिए 2, गेहूं के लिए 3, सोयाबीन के लिए 4 दबाइए।",
