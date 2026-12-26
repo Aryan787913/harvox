@@ -1,35 +1,61 @@
-# 🌾 Harvox — किसानवाणी
+# 🌍 Harvox
 
-**One phone call tells a farmer which mandi pays the most for their crop — after transport cost — in Hindi, Hinglish or English. Then an SMS price card proves it.**
+**Essential economic information by voice, for the world's farmers.**
+No smartphone, no internet, no app — one phone call, in your language,
+answers the question that decides a family's income:
+*where should I sell my crop, and what do I actually earn after transport?*
+Then an SMS price card proves it.
 
-Built for the [Twilio Voice AI Hackathon](https://twilio.devpost.com/) (Track 1: Voice AI Agent).
+Built for the [Twilio Voice AI Hackathon](https://twilio.devpost.com/)
+(Track 1: Voice AI Agent).
 
-## The problem
+## Why this matters — the scale of the problem
 
-Over 100 million Indian farm households sell through mandis (wholesale markets).
-The nearest mandi is often **not** the best-paying one — but a farmer with a
-feature phone has no way to compare prices across markets, and headline prices
-lie: a mandi paying ₹500/quintal more can still leave the farmer poorer after
-truck fare. Price apps don't reach feature-phone, low-literacy users. A phone
-call in their own language does.
+- There are roughly **570 million farms worldwide**; five of every six are
+  under two hectares, and smallholder farmers produce **around a third
+  (roughly 35%) of the world's food** (FAO, 2021). Family farms produce
+  around 80% of the world's food in value terms (FAO).
+- **2.2 billion people remained offline in 2025** (ITU *Facts and Figures
+  2025*), most of them in low- and middle-income countries — exactly where
+  most small farms are. Price apps, dashboards and market websites do not
+  reach them. A voice call on any phone does.
+- Every harvest, a farmer guesses: sell at the nearest market, or pay for
+  transport to a farther one? Headline prices lie — a market paying more
+  can still leave the farmer poorer after truck fare. Harvox does that
+  maths out loud, in the caller's language, and sends written proof by SMS.
+
+Sources: FAO, "Small family farmers produce a third of the world's food"
+(23 Apr 2021), http://www.fao.org/newsroom/detail/Small-family-farmers-produce-a-third-of-the-world-s-food/en ·
+ITU, *Measuring digital development: Facts and Figures 2025*,
+https://www.itu.int/itu-d/sites/year-in-review-2025/home/index/bdt4impact-in-2025/statistics/
 
 ## What it does
 
-1. Farmer calls the Harvox number and speaks naturally:
-   *"मुझे प्याज़ बेचना है"* ("I want to sell onions").
-2. The agent confirms the crop and the farmer's district (confirm-back on
-   every answer — phone audio is noisy), with fuzzy matching across Hindi,
-   Hinglish, English and Marathi names, plus a DTMF keypad fallback.
-3. It fetches mandi modal prices (Agmarknet via data.gov.in), computes
-   **net earnings per quintal for every market** — price minus transport
-   (₹30/q handling + ₹2.2/q/km shared truck) — and ranks by net, not headline.
+1. Farmer calls the Harvox number from anywhere. The agent greets in
+   English and auto-detects **Spanish, Portuguese, French, Hindi/Hinglish**
+   (more languages = more templates, same brain).
+2. It asks **country → crop → region**, confirming every answer back
+   (phone audio is noisy), with multilingual fuzzy matching — *mahindi*,
+   *milho*, *maíz*, मक्का all mean maize — plus a DTMF keypad fallback.
+3. It compares markets **inside that country** and ranks by **net
+   earnings**: price minus transport, in local currency and the local
+   trading unit (Kenya 90-kg bag, Brazil 60-kg saca, India quintal,
+   US bushel, Mexico tonne, Nigeria 100-kg bag, Indonesia/Philippines kg).
 4. It advises where *and when* to sell: 7-day price trend + tomorrow's
    Open-Meteo rain forecast for perishable crops.
-5. It sends an **SMS price card** with the top markets, net figures, date and
-   source — a visible artefact the farmer can show the commission agent.
+5. It sends an **SMS price card**: top markets, net figures, date, source —
+   a visible artefact the farmer can show any buyer.
 
-Example answer (sample data): *"Vashi (Mumbai) pays ₹2,350/q; after ₹392
-transport you earn ₹1,958/q — ₹208/q more than your home mandi Nashik."*
+Coverage today: **Kenya, Brazil, India, United States, Nigeria, Indonesia,
+Mexico, Philippines** — 8 countries, 8 currencies, 6 languages. India is
+one supported region among many; adding a country is a data entry
+(markets, currency, unit, transport economics), not a rewrite.
+
+Demo answers (labelled sample data):
+- 🇰🇪 Nakuru maize → Nairobi nets **KSh 3,733/bag** vs KSh 3,628 at home.
+- 🇧🇷 Uberlândia coffee → Santos nets **R$ 2,318.10/saca**, +R$ 171.70.
+- 🇮🇳 Nashik onion → Vashi nets **₹1,958/quintal**, +₹208.
+- 🇲🇽 Guadalajara maize → ranked in MX$/tonne, in Spanish.
 
 ## Honesty by design
 
@@ -37,19 +63,30 @@ transport you earn ₹1,958/q — ₹208/q more than your home mandi Nashik."*
   record or the bundled sample set. The optional LLM layer only rephrases,
   and a numeric guard in code (`harvox/llm.py`) rejects any rephrasing
   that introduces a number not present in tool output.
-- **Sample data is labelled** in speech, SMS and UI. Without a
-  `DATA_GOV_API_KEY`, the agent uses bundled illustrative prices in realistic
-  Agmarknet ranges and says so. With a free data.gov.in key, live Agmarknet
-  prices replace them automatically (6-hour cache, honest fallback).
+- **Sample data is labelled** in speech, SMS and UI, in every language.
 - Unknown trend = "unknown". The agent would rather say less than guess.
+
+## Data sources (verified reachable 26 Dec 2026)
+
+| Source | Status |
+|---|---|
+| Open-Meteo forecast + geocoding | ✅ Live, no key (weather, place lookup) |
+| FAO GIEWS FPMA food prices | Reachable; no simple no-key per-market JSON API found — integration path documented, not faked |
+| World Bank API / Pink Sheet | API reachable; Pink Sheet is a monthly benchmark file, not a live per-market feed |
+| USDA QuickStats / MARS | Reachable; needs free key (MARS returns 403 without) |
+| Agmarknet via data.gov.in (India) | Live with free `DATA_GOV_API_KEY`; honest sample fallback without |
+
+Live feeds connect country by country behind the same `get_prices()`
+interface; until then each country runs on its labelled sample set in
+realistic local ranges.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Farmer[📞 Farmer's phone] -->|voice| Relay[Twilio Conversation Relay<br/>hi-IN STT/TTS]
-    Relay -->|WebSocket text| Agent[Agent core<br/>state machine]
-    Agent --> Prices[Agmarknet prices<br/>data.gov.in + cache]
+    Farmer[📞 Farmer's phone<br/>anywhere on Earth] -->|voice| Relay[Twilio Conversation Relay<br/>multilingual STT/TTS]
+    Relay -->|WebSocket text| Agent[Agent core<br/>country-aware state machine]
+    Agent --> Prices[Market prices<br/>per-country feeds + cache]
     Agent --> Weather[Open-Meteo<br/>weather]
     Agent --> Advice[Transport +<br/>sell/hold rules]
     Agent --> LLM[Gemini rephrase<br/>numeric-guarded, optional]
@@ -65,28 +102,32 @@ the CLI simulator and the web dashboard judges can test without telephony.
 ## Quickstart
 
 ```bash
-./run.sh                 # dashboard + simulated call at http://127.0.0.1:5000
-python cli.py --demo     # scripted Hindi demo call in the terminal
-python cli.py            # interactive simulated call
-python -m pytest tests/  # 16 tests
+./run.sh                  # dashboard + simulated call at http://127.0.0.1:5000
+python cli.py --demo-ke   # Kenya maize demo call (English)
+python cli.py --demo-br   # Brazil coffee demo call (Portuguese)
+python cli.py --demo-in   # India onion demo call (Hindi)
+python cli.py --demo-mx   # Mexico maize demo call (Spanish)
+python cli.py             # interactive simulated call, any country
+python -m pytest tests/   # 20 tests
 ```
 
-No API keys needed to run: sample prices + live Open-Meteo weather.
-Copy `.env.example` to `.env` to add live Agmarknet prices
-(`DATA_GOV_API_KEY`, free from data.gov.in) and optional Gemini rephrasing
-(`GEMINI_API_KEY`, free tier). Secrets live in environment variables only.
+No API keys needed to run: labelled sample prices + live Open-Meteo weather.
+Copy `.env.example` to `.env` for live India prices (`DATA_GOV_API_KEY`,
+free from data.gov.in) and optional Gemini rephrasing (`GEMINI_API_KEY`,
+free tier). Secrets live in environment variables only.
 
 ## Tech stack
 
 Python 3.12 · Flask · Twilio Conversation Relay + SMS (Phase 2) ·
-Agmarknet / data.gov.in · Open-Meteo · Gemini free tier (optional) ·
-pytest (16 tests: matching, pricing, advice, conversation, numeric guard)
+Open-Meteo · Agmarknet/data.gov.in · Gemini free tier (optional) ·
+pytest (20 tests: multilingual matching, currency/units, net ranking,
+advice, three-continent conversations, numeric guard)
 
 ## AI-use disclosure
 
 AI tools were used to help build this project (code generation, copy).
-Runtime AI is limited to optional, numeric-guarded rephrasing; all prices and
-advice come from deterministic tools and stated rules.
+Runtime AI is limited to optional, numeric-guarded rephrasing; all prices
+and advice come from deterministic tools and stated rules.
 
 ## Licence
 

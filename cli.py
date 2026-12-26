@@ -2,16 +2,28 @@
 """Simulated-call harness: run a full Harvox conversation in text.
 
 Usage:
-  python cli.py            # interactive simulated call
-  python cli.py --demo     # scripted Hindi demo call (judge-friendly)
-  python cli.py --demo-en  # scripted English demo call
+  python cli.py            # interactive simulated call (any country)
+  python cli.py --demo-ke  # Kenya maize demo (English)
+  python cli.py --demo-br  # Brazil coffee demo (Portuguese)
+  python cli.py --demo-in  # India onion demo (Hindi)
+  python cli.py --demo-mx  # Mexico maize demo (Spanish)
 """
 import sys
 
 from harvox.agent import HarvoxAgent
 
-DEMO_HI = ["मुझे प्याज़ बेचना है", "हां", "मैं नाशिक से हूँ", "हां", "नहीं"]
-DEMO_EN = ["I want to sell onion", "yes", "I am from Nashik", "yes", "no"]
+DEMOS = {
+    "--demo-ke": ["Kenya", "yes", "I want to sell maize", "yes",
+                  "I am near Nakuru", "yes", "no"],
+    "--demo-br": ["Brasil", "sim", "quero vender café", "sim",
+                  "estou perto de Uberlândia", "sim", "não"],
+    "--demo-in": ["India", "yes", "मुझे प्याज़ बेचना है", "हां",
+                  "मैं नाशिक से हूँ", "हां", "नहीं"],
+    "--demo-mx": ["México", "sí", "quiero vender maíz", "sí",
+                  "estoy cerca de Guadalajara", "sí", "no"],
+    "--demo": ["Kenya", "yes", "I want to sell maize", "yes",
+               "I am near Nakuru", "yes", "no"],
+}
 
 
 def run_script(lines: list[str]) -> None:
@@ -24,9 +36,9 @@ def run_script(lines: list[str]) -> None:
         print(f"🤖 Harvox: {turn.reply}")
         if turn.sms_card:
             print("\n📩 SMS card sent to caller's phone:")
-            print("-" * 44)
+            print("-" * 52)
             print(turn.sms_card)
-            print("-" * 44 + "\n")
+            print("-" * 52 + "\n")
         if turn.done:
             break
 
@@ -46,13 +58,12 @@ def run_interactive() -> None:
         turn = agent.handle(line)
         print(f"🤖 Harvox: {turn.reply}")
         if turn.sms_card:
-            print("\n📩 SMS card:\n" + "-" * 44 + f"\n{turn.sms_card}\n" + "-" * 44)
+            print("\n📩 SMS card:\n" + "-" * 52 + f"\n{turn.sms_card}\n" + "-" * 52)
 
 
 if __name__ == "__main__":
-    if "--demo" in sys.argv:
-        run_script(DEMO_HI)
-    elif "--demo-en" in sys.argv:
-        run_script(DEMO_EN)
+    demo = next((v for k, v in DEMOS.items() if k in sys.argv), None)
+    if demo:
+        run_script(demo)
     else:
         run_interactive()
