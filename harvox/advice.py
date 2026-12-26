@@ -1,22 +1,18 @@
-"""Transport-cost estimator + transparent sell/hold advice rules.
+"""Transport-cost estimator + transparent sell/hold advice, global edition.
 
-Every number the agent speaks is computed here from fetched prices, so the
-farmer (and a judge) can audit the maths. Rules are deliberately simple and
-stated out loud: no black box.
+Every number spoken is computed here from fetched prices with per-country
+transport economics, so any farmer (or judge) can audit the maths.
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
 
-from .data import CROPS, DISTRICTS, MARKETS
+from .data import COUNTRIES, CROPS
 from .prices import PriceQuote, price_trend
 from .weather import Weather
 
-# Shared small-truck economics, Rs per quintal:
-LOADING_RS_PER_Q = 30        # loading/unloading + mandi handling
-TRANSPORT_RS_PER_Q_KM = 2.2  # shared transport, per quintal per km
-ROAD_FACTOR = 1.25           # straight-line -> road distance
+ROAD_FACTOR = 1.25  # straight-line -> road distance
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -28,76 +24,79 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
-def transport_cost_rs(distance_km: float) -> int:
-    if distance_km < 5:  # local mandi: tractor/trolley, handling only
-        return LOADING_RS_PER_Q
-    return round(LOADING_RS_PER_Q + TRANSPORT_RS_PER_Q_KM * distance_km * ROAD_FACTOR)
+def transport_cost(country: str, distance_km: float) -> float:
+    """Shared-truck cost per local unit, in local currency."""
+    c = COUNTRIES[country]
+    per_kg = c["loading_per_kg"]
+    if distance_km >= 5:
+        per_kg += c["transport_per_kg_km"] * distance_km * ROAD_FACTOR
+    return round(per_kg * c["unit_kg"], c["decimals"])
 
 
 @dataclass
 class MarketOption:
+    country: str
     market: str
-    market_en: str
-    market_hi: str
-    modal_price: int
+    market_name: str
+    price: float
     distance_km: float
-    transport_rs: int
-    net_rs: int           # modal - transport: what the farmer actually earns
+    transport: float
+    net: float             # price - transport: what the farmer earns
     is_home: bool
     date: str
     source: str
     is_sample: bool
 
 
-def rank_markets(crop: str, district: str, quotes: list[PriceQuote]) -> list[MarketOption]:
-    """Rank markets by NET earnings (price minus transport from the district).
-    Live quotes whose market name isn't in our geo table are skipped for the
-    net ranking (no distance = no honest net figure)."""
-    d = DISTRICTS[district]
+def rank_markets(country: str, crop: str, region: str,
+                 quotes: list[PriceQuote]) -> list[MarketOption]:
+    """Rank markets in the country by NET earnings from the caller's region."""
+    c = COUNTRIES[country]
+    r = c["regions"][region]
     options: list[MarketOption] = []
     for q in quotes:
-        m = MARKETS.get(q.market)
+        m = c["markets"].get(q.market)
         if m is None:
             continue
-        dist = haversine_km(d["lat"], d["lon"], m["lat"], m["lon"])
-        cost = transport_cost_rs(dist)
+        dist = haversine_km(r["lat"], r["lon"], m["lat"], m["lon"])
+        cost = transport_cost(country, dist)
         options.append(MarketOption(
-            market=q.market, market_en=m["en"], market_hi=m["hi"],
-            modal_price=q.modal_price, distance_km=round(dist),
-            transport_rs=cost, net_rs=q.modal_price - cost,
-            is_home=(q.market == d["market"]),
-            date=q.date, source=q.source, is_sample=q.is_sample,
-        ))
-    return sorted(options, key=lambda o: o.net_rs, reverse=True)
+            country=country, market=q.market, market_name=m["name"],
+            price=q.price, distance_km=round(dist), transport=cost,
+            net=round(q.price - cost, c["decimals"]),
+            is_home=(q.market == r["market"]),
+            date=q.date, source=q.source, is_sample=q.is_sample))
+    return sorted(options, key=lambda o: o.net, reverse=True)
 
 
 @dataclass
 class Advice:
-    action: str            # "sell_best" | "sell_home" | "hold" | "sell_soon"
+    action: str            # sell_best | sell_home | hold | sell_soon
     best: MarketOption
     home: MarketOption | None
-    gain_vs_home_rs: int   # per quintal, best net - home net
+    gain_vs_home: float    # per local unit, best net - home net
     trend: str
-    reasons: list[str]     # machine-readable reason codes for i18n templates
+    reasons: list[str]
 
 
-def advise(crop: str, options: list[MarketOption], weather: Weather) -> Advice:
+def advise(country: str, crop: str, options: list[MarketOption],
+           weather: Weather) -> Advice:
     best = options[0]
     home = next((o for o in options if o.is_home), None)
-    gain = best.net_rs - home.net_rs if home else 0
-    trend = price_trend(crop)
+    gain = round(best.net - home.net, COUNTRIES[country]["decimals"]) if home else 0
+    trend = price_trend(country, crop)
     perishable = CROPS[crop]["perishable"]
     reasons: list[str] = []
 
-    # Where to sell: only send the farmer far if the gain is worth the trip.
-    if home and (best.is_home or gain < 100):
+    # Only send the farmer far if the gain beats ~2% of home net earnings.
+    worthwhile = home is not None and gain > max(0.02 * abs(home.net), 0)
+    if home and (best.is_home or not worthwhile):
         action = "sell_home"
         reasons.append("home_best_net")
     else:
         action = "sell_best"
         reasons.append("best_net_gain")
 
-    # When to sell: trend + weather, perishables can't wait.
     if perishable and weather.available and weather.rain_mm >= 5:
         action = "sell_soon"
         reasons.append("rain_perishable")
@@ -108,4 +107,4 @@ def advise(crop: str, options: list[MarketOption], weather: Weather) -> Advice:
     elif trend == "falling":
         reasons.append("trend_falling_sell_now")
     return Advice(action=action, best=best, home=home,
-                  gain_vs_home_rs=gain, trend=trend, reasons=reasons)
+                  gain_vs_home=gain, trend=trend, reasons=reasons)

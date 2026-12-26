@@ -22,7 +22,7 @@ def get_weather(lat: float, lon: float) -> Weather:
             params={
                 "latitude": lat, "longitude": lon,
                 "daily": "temperature_2m_max,precipitation_sum,precipitation_probability_max",
-                "forecast_days": 2, "timezone": "Asia/Kolkata",
+                "forecast_days": 2, "timezone": "auto",
             },
             timeout=6,
         )

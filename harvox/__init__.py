@@ -1,2 +1,2 @@
-"""Harvox — Hindi/Hinglish/English mandi-price voice agent for farmers."""
-__version__ = "0.1.0"
+"""Harvox — global voice agent: where should a farmer sell, net of transport?"""
+__version__ = "0.2.0"

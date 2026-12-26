@@ -31,7 +31,9 @@ def polish(text: str, lang: str) -> str:
         import requests
 
         lang_name = {"hi": "Hindi (Devanagari)", "hinglish": "Hinglish (Roman Hindi)",
-                     "en": "simple English"}.get(lang, "simple English")
+                     "en": "simple English", "es": "simple Spanish",
+                     "pt": "simple Portuguese",
+                     "fr": "simple French"}.get(lang, "simple English")
         prompt = (
             f"Rephrase this phone-call sentence naturally in {lang_name}, warm and "
             f"brief, for a farmer. Keep every number EXACTLY the same. "

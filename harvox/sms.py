@@ -1,25 +1,30 @@
-"""SMS price card: the visible artefact the farmer keeps after the call."""
+"""SMS price card: the visible artefact the farmer keeps after the call.
+Currency- and unit-aware per country; sample data always labelled."""
 from __future__ import annotations
 
 from .advice import Advice, MarketOption
-from .data import CROPS
+from .data import COUNTRIES, CROPS, format_money
 
 
-def build_sms_card(crop: str, options: list[MarketOption], advice: Advice,
-                   lang: str = "hinglish") -> str:
-    crop_en = CROPS[crop]["en"]
-    crop_hi = CROPS[crop]["hi"]
+def build_sms_card(country: str, crop: str, options: list[MarketOption],
+                   advice: Advice) -> str:
+    c = COUNTRIES[country]
+    unit = c["unit"]
+    money = lambda v: format_money(country, v)  # noqa: E731
     best = advice.best
-    lines = [f"Harvox: {crop_en} ({crop_hi}) bhav"]
+    lines = [f"Harvox {c['name']}: {CROPS[crop]['names']['en']} prices "
+             f"per {unit}"]
     for o in options[:4]:
         star = " *" if o.market == best.market else ""
-        lines.append(f"{o.market_en}: Rs{o.modal_price}/q, bhada Rs{o.transport_rs}, "
-                     f"net Rs{o.net_rs}{star}")
-    if advice.gain_vs_home_rs >= 100 and not best.is_home:
-        lines.append(f"Best: {best.market_en} (ghar ki mandi se Rs{advice.gain_vs_home_rs}/q zyada)")
+        lines.append(f"{o.market_name}: {money(o.price)}, "
+                     f"transport {money(o.transport)}, net {money(o.net)}{star}")
+    if advice.home and not best.is_home and advice.gain_vs_home > 0:
+        lines.append(f"Best: {best.market_name} "
+                     f"({money(advice.gain_vs_home)} more per {unit} "
+                     f"than {advice.home.market_name})")
     else:
-        lines.append(f"Best: {best.market_en}")
-    lines.append(f"Bhav tarikh: {best.date} | Source: {best.source}")
+        lines.append(f"Best: {best.market_name}")
+    lines.append(f"Date: {best.date} | Source: {best.source}")
     if best.is_sample:
-        lines.append("NOTE: Sample/demo bhav hain.")
+        lines.append("NOTE: Sample/demo prices.")
     return "\n".join(lines)
