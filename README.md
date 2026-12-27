@@ -99,6 +99,16 @@ The agent core is **transport-agnostic** (text in / text out): the same brain
 runs behind Conversation Relay (primary), a Media Streams fallback adapter,
 the CLI simulator and the web dashboard judges can test without telephony.
 
+The Relay adapter (`harvox/twilio_relay.py` + `server.py`) is built and
+tested: TwiML voice webhook with Deepgram multi-language transcription and
+ElevenLabs TTS, per-utterance language detection with mid-call STT/TTS
+switching (en/es/pt/fr/hi), DTMF keypad fallback, SMS price card after the
+answer, a rate-limited judge "call me" trigger, per-call turn/time caps to
+protect credit, and Twilio signature validation. It activates by setting
+`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER` and
+`PUBLIC_BASE_URL` in the environment — no code change. Deploy config for
+Render's free tier is in `render.yaml`.
+
 ## Quickstart
 
 ```bash
@@ -108,7 +118,8 @@ python cli.py --demo-br   # Brazil coffee demo call (Portuguese)
 python cli.py --demo-in   # India onion demo call (Hindi)
 python cli.py --demo-mx   # Mexico maize demo call (Spanish)
 python cli.py             # interactive simulated call, any country
-python -m pytest tests/   # 20 tests
+python server.py          # dashboard + Twilio Relay endpoints
+python -m pytest tests/   # 29 tests
 ```
 
 No API keys needed to run: labelled sample prices + live Open-Meteo weather.
@@ -118,10 +129,10 @@ free tier). Secrets live in environment variables only.
 
 ## Tech stack
 
-Python 3.12 · Flask · Twilio Conversation Relay + SMS (Phase 2) ·
+Python 3.12 · Flask · Twilio Conversation Relay + SMS ·
 Open-Meteo · Agmarknet/data.gov.in · Gemini free tier (optional) ·
-pytest (20 tests: multilingual matching, currency/units, net ranking,
-advice, three-continent conversations, numeric guard)
+pytest (29 tests: multilingual matching, currency/units, net ranking,
+advice, three-continent conversations, numeric guard, Relay protocol)
 
 ## AI-use disclosure
 
